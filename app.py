@@ -41,11 +41,10 @@ st.markdown("""
 }
 
 [data-testid="stMetric"]{
-    background:#1E293B;
-    border:1px solid #334155;
-    border-radius:16px;
-    padding:20px;
-    text-align:center;
+    background:#161B22;
+    border:1px solid #30363D;
+    border-radius:14px;
+    padding:18px;
 }
 
 [data-testid="stMetricValue"]{
@@ -79,39 +78,32 @@ st.markdown("""
 
 st.markdown("""
 <div style="
-background:linear-gradient(
-135deg,
-#2563EB,
-#7C3AED
-);
+background:#161B22;
 padding:30px;
-border-radius:20px;
-text-align:center;
-margin-bottom:20px;
+border-radius:16px;
+border:1px solid #30363D;
 ">
 
-<h1 style="color:white;">
+<h1 style="margin:0;">
 GitHub Profile Analyzer
 </h1>
 
-<p style="color:white;font-size:18px;">
-Analyze GitHub profiles, repositories,
-languages, and developer activity.
+<p style="color:#8B949E;">
+Analyze GitHub profiles, repositories, developer activity and repository insights.
 </p>
 
 </div>
 """, unsafe_allow_html=True)
-
 # -------------------------------------------------
 # Sidebar
 # -------------------------------------------------
 
 st.sidebar.markdown("""
-# GitHub Analyzer
+## GitHub Analyzer
 
-Analyze any public GitHub profile.
+Enter a public GitHub username and generate analytics.
 
-Enter a username and click Analyze.
+---
 """)
 
 username = st.sidebar.text_input(
@@ -158,7 +150,7 @@ if analyze:
     # Profile Section
     # -------------------------------------------------
 
-    st.subheader("Profile Information")
+    st.subheader("Overview")
 
     col1, col2 = st.columns([1, 4])
 
@@ -192,20 +184,23 @@ if analyze:
     # Developer Score
     # -------------------------------------------------
 
+    score_color = "#22C55E" if score >= 80 else "#F59E0B"
+
     st.markdown(f"""
-    <div class="score-card">
+    <div style="
+    background:#161B22;
+    border:1px solid #30363D;
+    padding:20px;
+    border-radius:14px;
+    ">
 
-    <h2>
-    Developer Score
-    </h2>
+    <h3>Developer Score</h3>
 
-    <h1>
+    <h1 style="color:{score_color};">
     {score}/100
     </h1>
 
-    <p>
-    {level}
-    </p>
+    <p>{level}</p>
 
     </div>
     """, unsafe_allow_html=True)
