@@ -96,3 +96,33 @@ def get_developer_level(score):
         return "📈 Growing Developer"
 
     return "🌱 Beginner"
+def generate_insights(profile, repositories, stats):
+
+    insights = []
+
+    if stats["most_used_language"] != "Unknown":
+        insights.append(
+            f"{stats['most_used_language']} is the dominant programming language."
+        )
+
+    if stats["most_starred_repo"]:
+        insights.append(
+            f"{stats['most_starred_repo']} is the most popular repository."
+        )
+
+    if stats["total_stars"] > 100:
+        insights.append(
+            "Profile shows strong open-source engagement."
+        )
+
+    if profile["followers"] > 100:
+        insights.append(
+            "Developer has a growing GitHub audience."
+        )
+
+    if len(repositories) > 20:
+        insights.append(
+            "Repository count indicates consistent development activity."
+        )
+
+    return insights

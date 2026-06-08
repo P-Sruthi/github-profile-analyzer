@@ -8,7 +8,8 @@ from github_api import (
 from analytics import (
     calculate_statistics,
     calculate_developer_score,
-    get_developer_level
+    get_developer_level,
+    generate_insights
 )
 
 from visualizations import (
@@ -17,9 +18,9 @@ from visualizations import (
     repository_timeline_chart
 )
 
-# -------------------------
-# Page Configuration
-# -------------------------
+# -------------------------------------------------
+# Page Config
+# -------------------------------------------------
 
 st.set_page_config(
     page_title="GitHub Profile Analyzer",
@@ -27,25 +28,106 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("📊 GitHub Profile Analyzer")
-st.write("Analyze any public GitHub profile")
+# -------------------------------------------------
+# Professional Dashboard Styling
+# -------------------------------------------------
 
-st.markdown("---")
+st.markdown("""
+<style>
 
-# -------------------------
-# Username Input
-# -------------------------
+.block-container{
+    padding-top:1rem;
+    max-width:1400px;
+}
 
-username = st.text_input(
-    "Enter GitHub Username",
+[data-testid="stMetric"]{
+    background:#1E293B;
+    border:1px solid #334155;
+    border-radius:16px;
+    padding:20px;
+    text-align:center;
+}
+
+[data-testid="stMetricValue"]{
+    color:white;
+    font-size:30px;
+}
+
+[data-testid="stMetricLabel"]{
+    color:#CBD5E1;
+}
+
+.score-card{
+    background:linear-gradient(
+        135deg,
+        #2563EB,
+        #7C3AED
+    );
+    padding:25px;
+    border-radius:18px;
+    text-align:center;
+    color:white;
+    margin-bottom:20px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# -------------------------------------------------
+# Header
+# -------------------------------------------------
+
+st.markdown("""
+<div style="
+background:linear-gradient(
+135deg,
+#2563EB,
+#7C3AED
+);
+padding:30px;
+border-radius:20px;
+text-align:center;
+margin-bottom:20px;
+">
+
+<h1 style="color:white;">
+GitHub Profile Analyzer
+</h1>
+
+<p style="color:white;font-size:18px;">
+Analyze GitHub profiles, repositories,
+languages, and developer activity.
+</p>
+
+</div>
+""", unsafe_allow_html=True)
+
+# -------------------------------------------------
+# Sidebar
+# -------------------------------------------------
+
+st.sidebar.markdown("""
+# GitHub Analyzer
+
+Analyze any public GitHub profile.
+
+Enter a username and click Analyze.
+""")
+
+username = st.sidebar.text_input(
+    "GitHub Username",
     placeholder="e.g. torvalds"
 )
 
-# -------------------------
-# Analyze Button
-# -------------------------
+analyze = st.sidebar.button(
+    "Analyze Profile"
+)
 
-if st.button("Analyze Profile"):
+# -------------------------------------------------
+# Main Logic
+# -------------------------------------------------
+
+if analyze:
 
     if not username.strip():
         st.warning("Please enter a GitHub username")
@@ -64,6 +146,7 @@ if st.button("Analyze Profile"):
         st.stop()
 
     stats = calculate_statistics(repos)
+
     score = calculate_developer_score(
         profile,
         repos
@@ -71,11 +154,11 @@ if st.button("Analyze Profile"):
 
     level = get_developer_level(score)
 
-    # -------------------------
+    # -------------------------------------------------
     # Profile Section
-    # -------------------------
+    # -------------------------------------------------
 
-    st.subheader("👤 Profile Information")
+    st.subheader("Profile Information")
 
     col1, col2 = st.columns([1, 4])
 
@@ -91,72 +174,116 @@ if st.button("Analyze Profile"):
             f"## {profile.get('name') or profile['login']}"
         )
 
+        st.markdown(
+            f"**Username:** @{profile['login']}"
+        )
+
         st.write(
             profile.get("bio") or "No bio available"
         )
 
         st.markdown(
-            f"🔗 [View GitHub Profile]({profile['html_url']})"
+            f"[View GitHub Profile]({profile['html_url']})"
         )
 
-        m1, m2, m3 = st.columns(3)
+    st.divider()
 
-        m1.metric(
-            "Followers",
-            profile["followers"]
-        )
+    # -------------------------------------------------
+    # Developer Score
+    # -------------------------------------------------
 
-        m2.metric(
-            "Following",
-            profile["following"]
-        )
+    st.markdown(f"""
+    <div class="score-card">
 
-        m3.metric(
-            "Repositories",
-            profile["public_repos"]
-        )
+    <h2>
+    Developer Score
+    </h2>
 
-    st.markdown("---")
+    <h1>
+    {score}/100
+    </h1>
 
-    # -------------------------
-    # Analytics Section
-    # -------------------------
+    <p>
+    {level}
+    </p>
 
-    st.subheader("📈 Repository Analytics")
+    </div>
+    """, unsafe_allow_html=True)
+    insights = generate_insights(
+        profile,
+        repos,
+        stats
+    )
+
+    st.subheader("Insights")
+
+    for insight in insights:
+        st.info(insight)
+
+    # -------------------------------------------------
+    # Profile Metrics
+    # -------------------------------------------------
+
+    st.subheader("Profile Metrics")
+
+    p1, p2, p3 = st.columns(3)
+
+    p1.metric(
+        "Followers",
+        profile["followers"]
+    )
+
+    p2.metric(
+        "Following",
+        profile["following"]
+    )
+
+    p3.metric(
+        "Repositories",
+        profile["public_repos"]
+    )
+
+    st.divider()
+
+    # -------------------------------------------------
+    # Repository Analytics
+    # -------------------------------------------------
+
+    st.subheader("Repository Analytics")
 
     c1, c2, c3, c4 = st.columns(4)
 
     c1.metric(
-        "⭐ Total Stars",
+        "Total Stars",
         stats["total_stars"]
     )
 
     c2.metric(
-        "🍴 Total Forks",
+        "Total Forks",
         stats["total_forks"]
     )
 
     c3.metric(
-        "📊 Average Stars",
+        "Average Stars",
         stats["average_stars"]
     )
 
     c4.metric(
-        "💻 Top Language",
+        "Top Language",
         stats["most_used_language"]
     )
 
-    st.success(
-        f"🏆 Most Starred Repository: {stats['most_starred_repo']}"
+    st.info(
+        f"Most Starred Repository: {stats['most_starred_repo']}"
     )
 
-    st.markdown("---")
+    st.divider()
 
-    # -------------------------
-    # Charts
-    # -------------------------
+    # -------------------------------------------------
+    # Visualizations
+    # -------------------------------------------------
 
-    st.subheader("📊 Visualizations")
+    st.subheader("Visualizations")
 
     chart1, chart2 = st.columns(2)
 
@@ -174,13 +301,13 @@ if st.button("Analyze Profile"):
         repository_timeline_chart(repos)
     )
 
-    st.markdown("---")
+    st.divider()
 
-    # -------------------------
+    # -------------------------------------------------
     # Repository Table
-    # -------------------------
+    # -------------------------------------------------
 
-    st.subheader("📂 Repository Details")
+    st.subheader("Repository Details")
 
     repo_table = []
 
@@ -190,19 +317,11 @@ if st.button("Analyze Profile"):
             "Repository": repo["name"],
             "Language": repo["language"],
             "Stars": repo["stargazers_count"],
-            "Forks": repo["forks_count"],
-            "URL": repo["html_url"]
+            "Forks": repo["forks_count"]
         })
 
     st.dataframe(
         repo_table,
-        use_container_width=True
+        use_container_width=True,
+        hide_index=True
     )
-    st.markdown("## 🏅 Developer Score")
-
-    st.metric(
-        "Score",
-        f"{score}/100"
-    )
-
-    st.success(level)
